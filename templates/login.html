@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fitness Tracker</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, Helvetica, sans-serif;
+height:100vh;
+display:flex;
+align-items:center;
+
+/* background image */
+background-image: url("/static/gym.jpg");
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+}
+
+/* fade overlay */
+body::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.45);
+z-index:0;
+}
+
+/* login container */
+.login-box{
+position:relative;
+z-index:2;
+width:400px;
+margin-left:120px;
+padding:40px;
+
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+border-radius:10px;
+
+color:white;
+}
+
+h1{
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:14px;
+margin:10px 0;
+
+border:none;
+border-radius:6px;
+
+background:rgba(255,255,255,0.8);
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:15px;
+
+border:none;
+border-radius:6px;
+
+background:#1f7a5c;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#16634b;
+}
+
+a{
+color:#a8f0d0;
+text-decoration:none;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="login-box">
+
+<h1>Fitness Tracker</h1>
+
+<h3>Login</h3>
+
+{% if error %}
+<p style="color:red">{{ error }}</p>
+{% endif %}
+<form action="/login" method="POST">
+
+<input type="email" name="email" placeholder="Email" required>
+
+<input type="password" name="password" placeholder="Password" required>
+
+<button type="submit">Login</button>
+
+</form>
+
+<p style="margin-top:20px;">
+Don't have an account?
+<a href="/signup">Sign Up</a>
+</p>
+
+</div>
+
+</body>
+</html>

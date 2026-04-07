@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Fitness Dashboard</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<h2>Fitness</h2>
+
+<a href="#">Dashboard</a>
+<a href="#">Activities</a>
+<a href="#">Progress</a>
+
+</div>
+
+
+<div class="main">
+
+<div class="navbar">
+
+<div>
+<h1>Welcome Back</h1>
+<p>Track your fitness progress</p>
+</div>
+
+<a class="logout" href="/logout">Logout</a>
+
+</div>
+
+
+<!-- CARDS -->
+
+<div class="cards">
+
+<div class="card">
+<h3>Weight</h3>
+<h2 id="weightCard">0 kg</h2>
+</div>
+
+<div class="card">
+<h3>Total Activities</h3>
+<h2 id="activityCard">0</h2>
+</div>
+
+<div class="card">
+<h3>Calories Burned</h3>
+<h2 id="calorieCard">0</h2>
+</div>
+
+</div>
+
+
+
+<!-- CHART + FORM -->
+
+<div class="grid">
+
+<div class="chart-box">
+
+<h3>Weight Progress</h3>
+
+<canvas id="weightChart"></canvas>
+
+</div>
+
+
+<div class="form-box">
+
+<h3>Add Activity</h3>
+
+<form action="/add_activity" method="POST">
+
+<input name="activity" placeholder="Activity" required>
+
+<input name="weight" placeholder="Weight" required>
+
+<input name="calories" placeholder="Calories" required>
+
+<button type="submit">Add Activity</button>
+
+</form>
+
+</div>
+
+</div>
+
+
+
+<!-- BOTTOM CHARTS -->
+
+<div class="bottom">
+
+<div class="chart-box">
+
+<h3>Calories Burned</h3>
+
+<canvas id="calorieChart"></canvas>
+
+</div>
+
+
+<div class="chart-box">
+
+<h3>Workout Breakdown</h3>
+
+<canvas id="pieChart"></canvas>
+
+</div>
+
+</div>
+
+
+
+<!-- ACTIVITY HISTORY TABLE -->
+
+<div class="history">
+
+<h3>Activity History</h3>
+
+<table>
+
+<tr>
+<th>Activity</th>
+<th>Weight</th>
+<th>Calories</th>
+</tr>
+
+{% for a in activities %}
+
+<tr>
+<td>{{ a[1] }}</td>
+<td>{{ a[2] }} kg</td>
+<td>{{ a[3] }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+let activities = JSON.parse('{{ activities | tojson | safe }}');
+
+let labels = []
+let weights = []
+let calories = []
+
+activities.forEach(a=>{
+labels.push(a[1])
+weights.push(a[2])
+calories.push(a[3])
+})
+
+document.getElementById("activityCard").innerText = activities.length
+
+document.getElementById("weightCard").innerText =
+weights.length ? weights[weights.length-1] + " kg" : "0 kg"
+
+document.getElementById("calorieCard").innerText =
+calories.reduce((a,b)=>a+b,0)
+
+
+
+/* WEIGHT CHART */
+
+new Chart(document.getElementById("weightChart"),{
+
+type:"line",
+
+data:{
+labels:labels,
+datasets:[{
+label:"Weight",
+data:weights,
+borderColor:"#00ff9c",
+backgroundColor:"rgba(0,255,156,0.2)",
+fill:true
+}]
+},
+
+options:{
+animation:{
+duration:2000
+},
+plugins:{
+legend:{labels:{color:"#00ff9c"}}
+},
+scales:{
+x:{ticks:{color:"#00ff9c"}},
+y:{ticks:{color:"#00ff9c"}}
+}
+}
+
+})
+
+
+
+/* CALORIE BAR */
+
+new Chart(document.getElementById("calorieChart"),{
+
+type:"bar",
+
+data:{
+labels:labels,
+datasets:[{
+label:"Calories",
+data:calories,
+backgroundColor:"#00ff9c"
+}]
+},
+
+options:{
+animation:{
+duration:2000
+},
+plugins:{
+legend:{labels:{color:"#00ff9c"}}
+},
+scales:{
+x:{ticks:{color:"#00ff9c"}},
+y:{ticks:{color:"#00ff9c"}}
+}
+}
+
+})
+
+
+/* PIE CHART AUTO ACTIVITY */
+
+let activityTotals = {};
+
+activities.forEach(a => {
+
+let activity = a[1];
+let calorie = Number(a[3]);
+
+if(activityTotals[activity]){
+activityTotals[activity] += calorie;
+}else{
+activityTotals[activity] = calorie;
+}
+
+});
+
+let pieLabels = Object.keys(activityTotals);
+let pieData = Object.values(activityTotals);
+
+/* If there is no data, show default */
+if(pieData.length === 0){
+pieLabels = ["No Activity"];
+pieData = [1];
+}
+
+new Chart(document.getElementById("pieChart"),{
+
+type:"doughnut",
+
+data:{
+labels:pieLabels,
+datasets:[{
+data:pieData,
+backgroundColor:[
+"#00ff9c",
+"#00bfff",
+"#ffcc00",
+"#ff4d4d",
+"#ff66ff",
+"#ffaa00",
+"#00ffaa"
+]
+}]
+},
+
+options:{
+responsive:true,
+plugins:{
+legend:{
+labels:{color:"#00ff9c"}
+}
+}
+}
+
+});
+
+</script>
+
+</body>
+</html>
